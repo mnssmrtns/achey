@@ -3,8 +3,8 @@
 namespace App\Database\Migrations;
 
 use CodeIgniter\Database\Migration;
+class CriarTabelaObjetos extends Migration // Esse erro é inofensivo e pode ser ignorado
 
-class CriarTabelaObjetos extends Migration
 {
     public function up()
     {
