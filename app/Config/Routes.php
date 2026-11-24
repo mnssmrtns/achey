@@ -7,10 +7,10 @@ $routes->get('/', 'Home::index');
 
 // API de objetos (achados e perdidos)
 $routes->group('objetos', static function ($routes) {
-    $routes->get('/', 'Objetos::index');
-    $routes->post('/', 'Objetos::create');
-    $routes->get('(:num)', 'Objetos::show/$1');
-    $routes->match(['put', 'patch'], '(:num)', 'Objetos::update/$1');
-    $routes->patch('(:num)/devolver', 'Objetos::devolver/$1');
-    $routes->delete('(:num)', 'Objetos::delete/$1');
+    $routes->get('/', 'ObjetoController::index');
+    $routes->post('/', 'ObjetoController::create');
+    $routes->get('(:num)', 'ObjetoController::show/$1');
+    $routes->match(['put', 'patch'], '(:num)', 'ObjetoController::update/$1');
+    $routes->patch('(:num)/devolver', 'ObjetoController::devolver/$1');
+    $routes->delete('(:num)', 'ObjetoController::delete/$1');
 });

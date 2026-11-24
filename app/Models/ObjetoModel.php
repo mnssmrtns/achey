@@ -43,16 +43,22 @@ class ObjetoModel extends Model
         'titulo' => [
             'required'   => 'Informe o título do objeto.',
             'min_length' => 'O título deve ter ao menos 3 caracteres.',
+            'max_length' => 'O título deve ter no máximo 100 caracteres.',
+        ],
+        'descricao' => [
+            'string' => 'A descrição deve ser um texto.',
         ],
         'local_encontrado' => [
-            'required' => 'Informe onde o objeto foi encontrado.',
+            'required'   => 'Informe onde o objeto foi encontrado.',
+            'max_length' => 'O local deve ter no máximo 100 caracteres.',
         ],
         'data_encontro' => [
             'required'   => 'Informe a data em que o objeto foi encontrado.',
             'valid_date' => 'Use o formato AAAA-MM-DD.',
         ],
         'contato_responsavel' => [
-            'required' => 'Informe um contato do responsável.',
+            'required'   => 'Informe um contato do responsável.',
+            'max_length' => 'O contato deve ter no máximo 100 caracteres.',
         ],
         'status' => [
             'in_list' => 'Status deve ser Pendente ou Devolvido.',
