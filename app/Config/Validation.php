@@ -7,6 +7,7 @@ use CodeIgniter\Validation\StrictRules\CreditCardRules;
 use CodeIgniter\Validation\StrictRules\FileRules;
 use CodeIgniter\Validation\StrictRules\FormatRules;
 use CodeIgniter\Validation\StrictRules\Rules;
+use App\Validation\RegrasAchey;
 
 class Validation extends BaseConfig
 {
@@ -22,6 +23,7 @@ class Validation extends BaseConfig
      */
     public array $ruleSets = [
         Rules::class,
+        RegrasAchey::class,
         FormatRules::class,
         FileRules::class,
         CreditCardRules::class,

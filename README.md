@@ -1,69 +1,147 @@
-# CodeIgniter 4 Application Starter
+# Achey — Achados e Perdidos
 
-## What is CodeIgniter?
+Aplicação web para cadastrar, consultar e devolver **objetos achados**. Quem encontra um item registra onde e quando o achou e deixa um contato; quem perdeu pode buscar na lista. Quando o dono aparece, o objeto é marcado como **Devolvido**.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+Projeto em **CodeIgniter 4** no padrão **MVC**: os formulários HTML são enviados por `POST` ao controller, validados no model e salvos em um banco **SQLite** local (um arquivo, sem servidor de banco). As telas usam **Bootstrap 5**.
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+## Funcionalidades
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+- Listar objetos em cards, com busca por título, descrição ou local
+- Filtrar por status (**Pendente** ou **Devolvido**)
+- Cadastrar objeto, com validação no navegador e no servidor (mensagens em português ao lado de cada campo)
+- Anexar uma foto JPG, PNG ou WEBP (até 5 MB) ao objeto
+- Impedir cadastros duplicados com mesmo título, local e data (ignorando caixa e espaços)
+- Ver detalhes, editar e excluir (com confirmação)
+- Marcar objeto como devolvido e reverter a ação em caso de engano ou conflito
+- Layout responsivo (celular, tablet e desktop), com avisos (toasts) de sucesso e erro
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+## Tecnologias
 
-## Installation & updates
+| Camada | Tecnologia |
+| --- | --- |
+| Back-end | PHP 8.2+ e CodeIgniter 4.7 |
+| Banco de dados | SQLite 3 (arquivo `writable/database.db`) |
+| Front-end | Views PHP, Bootstrap 5.3 e Bootstrap Icons |
+| Dependências | Composer |
+| Testes | PHPUnit 10 (inclui teste do CRUD completo) |
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+Bootstrap e Bootstrap Icons são carregados por CDN (jsDelivr), então as telas precisam de internet para ficar estilizadas.
+O visual usa a fonte Jaro nos títulos e a paleta verde `#0DFF00`, branco e preto. As fotos são salvas como BLOBs no SQLite, sem arquivos de imagem separados.
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+## Pré-requisitos
 
-## Setup
+- PHP **8.2 ou superior** com as extensões `intl`, `mbstring`, `sqlite3` e `json`
+- [Composer](https://getcomposer.org/) (só se a pasta `vendor/` não vier junto)
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+Não é preciso instalar MySQL nem outro servidor de banco.
 
-## Important Change with index.php
+> **Windows:** no `php.ini`, tire o `;` do início das linhas `extension=intl`, `extension=mbstring`, `extension=sqlite3` e `extension=pdo_sqlite`. Confira com `php -m`.
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+## Instalação e execução
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+```bash
+# 1. Entrar na pasta do projeto
+git clone https://github.com/mnssmrtns/achey.git
+cd achey
 
-**Please** read the user guide for a better explanation of how CI4 works!
+# 2. Instalar dependências (pule se a pasta vendor/ já existir)
+composer install
 
-## Repository Management
+# 3. Criar o arquivo de ambiente (no Windows: copy env .env)
+cp env .env
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+# 4. Criar o banco SQLite e a tabela
+php spark migrate
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+# 5. (Opcional) Cadastrar objetos de exemplo
+php spark db:seed ObjetosSeeder
 
-## Server Requirements
+# 6. Subir o servidor com limite de upload para fotos de até 5 MB
+php -d upload_max_filesize=5M -d post_max_size=8M spark serve
+```
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+Acesse **http://localhost:8080**.
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+O banco é criado automaticamente em `writable/database.db`. Para zerar os dados, apague esse arquivo e rode `php spark migrate` de novo.
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
+Se usar outra porta, mantenha os limites de upload: `php -d upload_max_filesize=5M -d post_max_size=8M spark serve --port 8081`. Ajuste `app.baseURL` no `.env`.
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+> Em servidor próprio (Apache/Nginx), aponte a raiz do site para a pasta `public/`, e não para a raiz do projeto. A pasta `writable/` precisa ter permissão de escrita.
+> O arquivo `public/.user.ini` ajusta os limites para PHP-FPM/FastCGI. Em Apache com mod_php, configure `upload_max_filesize=5M` e `post_max_size=8M` no `php.ini` e reinicie o servidor.
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+## Telas
+
+| Método | Rota | O que faz |
+| --- | --- | --- |
+| GET | `/?busca=&status=` | Lista em cards, com busca e filtro de status (RF02) |
+| GET | `/cadastrar` | Formulário de cadastro |
+| POST | `/cadastrar` | Salva o novo objeto, que nasce como `Pendente` (RF01) |
+| GET | `/objeto/foto/{id}` | Exibe a foto cadastrada para o objeto |
+| GET | `/objeto/{id}` | Detalhes do objeto |
+| GET | `/objeto/{id}/editar` | Formulário de edição preenchido |
+| POST | `/objeto/{id}/editar` | Salva as alterações (RF03) |
+| POST | `/objeto/{id}/devolver` | Marca como `Devolvido` |
+| POST | `/objeto/{id}/reverter-devolucao` | Reverte para `Pendente` |
+| POST | `/objeto/{id}/excluir` | Exclui, após confirmação em modal (RF04) |
+
+As rotas ficam em `app/Config/Routes.php` e apontam para o controller `Objetos`. Se a validação falhar (RF05), o usuário volta ao formulário com os dados preenchidos e a mensagem de erro em cada campo. Todos os formulários levam token CSRF.
+
+As telas ficam em `app/Views/` e usam um layout único (`layouts/main.php`) com navbar que recolhe em menu hambúrguer no celular. Os cards se reorganizam em 1, 2 ou 3 colunas conforme a largura da tela.
+
+## Modelo de dados
+
+Tabela `objetos`, criada pela migration em `app/Database/Migrations/` (`php spark migrate`):
+
+| Campo | Tipo | Regra |
+| --- | --- | --- |
+| `id` | INT, PK, auto incremento | |
+| `titulo` | VARCHAR(100) | obrigatório, mínimo de 3 caracteres |
+| `descricao` | TEXT | opcional |
+| `local_encontrado` | VARCHAR(100) | obrigatório |
+| `data_encontro` | DATE | obrigatório, data válida e não futura |
+| `contato_responsavel` | VARCHAR(100) | obrigatório |
+| `foto` | BLOB, opcional | Bytes da imagem JPG, PNG ou WEBP |
+| `foto_tipo` | VARCHAR(20), opcional | Tipo MIME da imagem |
+| `status` | VARCHAR(20) | `Pendente` (padrão) ou `Devolvido` |
+| `created_at`, `updated_at` | DATETIME | preenchidos automaticamente |
+
+## Estrutura do projeto
+
+```text
+achey/
+├── app/
+│   ├── Config/Routes.php            # rotas
+│   ├── Config/Database.php          # conexão SQLite
+│   ├── Controllers/Objetos.php      # CRUD: recebe formulários e devolve as views
+│   ├── Models/ObjetoModel.php       # validações e busca
+│   ├── Validation/RegrasAchey.php   # regra "data não futura"
+│   ├── Database/Migrations/         # criação da tabela objetos
+│   ├── Database/Seeds/              # dados de exemplo
+│   └── Views/
+│       ├── layouts/main.php         # layout base (navbar, avisos, modal)
+│       └── objetos/                 # index, form, show e parciais
+├── public/                          # index.php e assets/css
+├── writable/database.db             # banco SQLite (gerado pelo migrate)
+├── tests/                           # testes (PHPUnit)
+├── env                              # modelo do .env
+└── composer.json
+```
+
+## Testes
+
+```bash
+composer test
+```
+
+Os testes usam um SQLite em memória, então não mexem no banco da aplicação.
+
+## Equipe
+
+| Nome                        | Responsabilidade                      |
+| --------------------------- | ------------------------------------- |
+| _Manassés, Pedro e Roberto_ | Back-end (controllers, model e banco) |
+| _Lázaro,Stanley_                    | Views (Bootstrap 5) e documentação    |
+
+## Licença
+
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
